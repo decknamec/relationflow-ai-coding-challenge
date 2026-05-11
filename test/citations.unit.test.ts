@@ -6,7 +6,7 @@ import type {
   Source,
   ViewerContext
 } from "@/data/types";
-import { resolveCitations } from "@/lib/citations";
+import { canViewSource, resolveCitations } from "@/lib/citations";
 
 const baseViewer: ViewerContext = {
   userId: "u_test",
@@ -41,6 +41,18 @@ const baseEvidence: EvidenceChunk = {
 };
 
 const asOf = "2026-05-01";
+
+describe("canViewSource region rules", () => {
+  it("rejects sources whose region does not match the viewer", () => {
+    expect(canViewSource({ ...baseSource, region: "eu" }, baseViewer)).toBe(false);
+  });
+
+  it("allows global sources regardless of viewer region", () => {
+    expect(
+      canViewSource({ ...baseSource, region: "global" }, { ...baseViewer, region: "eu" })
+    ).toBe(true);
+  });
+});
 
 describe("resolveCitations unavailable accounting", () => {
   const visible: EvidenceChunk = { ...baseEvidence, id: "ev_visible" };
