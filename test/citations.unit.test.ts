@@ -54,6 +54,23 @@ describe("canViewSource region rules", () => {
   });
 });
 
+describe("canViewSource required-groups rules", () => {
+  it("rejects when the viewer is missing any required group", () => {
+    expect(
+      canViewSource({ ...baseSource, requiredGroups: ["hr", "finance"] }, baseViewer)
+    ).toBe(false);
+  });
+
+  it("allows the source when the viewer holds every required group", () => {
+    expect(
+      canViewSource(
+        { ...baseSource, requiredGroups: ["hr", "finance"] },
+        { ...baseViewer, groups: ["hr", "finance"] }
+      )
+    ).toBe(true);
+  });
+});
+
 describe("resolveCitations unavailable accounting", () => {
   const visible: EvidenceChunk = { ...baseEvidence, id: "ev_visible" };
   const stale: EvidenceChunk = { ...baseEvidence, id: "ev_stale", status: "stale" };
