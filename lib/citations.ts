@@ -1,4 +1,11 @@
-import type { Answer, EvidenceChunk, EvidenceConfidence, Source, ViewerContext } from "@/data/types";
+import type {
+  Answer,
+  EvidenceChunk,
+  EvidenceConfidence,
+  EvidenceRedaction,
+  Source,
+  ViewerContext
+} from "@/data/types";
 
 export type ResolvedEvidence = {
   id: string;
@@ -68,6 +75,27 @@ export function canUseEvidence(
   return canViewSource(source, context);
 }
 
+function applyRedactions(
+  excerpt: string,
+  redactions: EvidenceRedaction[] | undefined,
+  context: ViewerContext
+): string {
+  if (!redactions || redactions.length === 0) {
+    return excerpt;
+  }
+
+  let result = excerpt;
+  for (const redaction of redactions) {
+    const viewerHasAccess = redaction.visibleToGroups.some((group) =>
+      context.groups.includes(group)
+    );
+    if (!viewerHasAccess) {
+      result = result.split(redaction.text).join(redaction.replacement);
+    }
+  }
+  return result;
+}
+
 export function resolveCitations(
   answer: Answer,
   evidenceChunks: EvidenceChunk[],
@@ -108,7 +136,7 @@ export function resolveCitations(
 
     citation.evidence.push({
       id: evidence.id,
-      excerpt: evidence.excerpt,
+      excerpt: applyRedactions(evidence.excerpt, evidence.redactions, context),
       updatedAt: evidence.updatedAt,
       confidence: reference.confidence
     });

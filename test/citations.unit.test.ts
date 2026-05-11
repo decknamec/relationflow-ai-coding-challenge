@@ -97,6 +97,44 @@ describe("canUseEvidence time-window rules", () => {
   });
 });
 
+describe("resolveCitations redaction behaviour", () => {
+  const answer: Answer = {
+    id: "ans_redact",
+    asOf,
+    body: "{{ev_test}}",
+    evidence: [{ evidenceId: "ev_test", confidence: "high" }]
+  };
+
+  const secretEvidence: EvidenceChunk = {
+    ...baseEvidence,
+    excerpt: "Use the temporary root token for emergency access.",
+    redactions: [
+      {
+        text: "temporary root token",
+        replacement: "[redacted credential]",
+        visibleToGroups: ["security"]
+      }
+    ]
+  };
+
+  it("replaces restricted terms when the viewer lacks the visible group", () => {
+    const resolution = resolveCitations(answer, [secretEvidence], [baseSource], baseViewer);
+    expect(resolution.citations[0].evidence[0].excerpt).toBe(
+      "Use the [redacted credential] for emergency access."
+    );
+  });
+
+  it("keeps the original excerpt when the viewer holds a visible group", () => {
+    const resolution = resolveCitations(answer, [secretEvidence], [baseSource], {
+      ...baseViewer,
+      groups: ["hr", "security"]
+    });
+    expect(resolution.citations[0].evidence[0].excerpt).toBe(
+      "Use the temporary root token for emergency access."
+    );
+  });
+});
+
 describe("resolveCitations unavailable accounting", () => {
   const visible: EvidenceChunk = { ...baseEvidence, id: "ev_visible" };
   const stale: EvidenceChunk = { ...baseEvidence, id: "ev_stale", status: "stale" };
