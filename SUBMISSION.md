@@ -54,4 +54,4 @@ Commits on `ai-coding-challenge`:
 sits on top of the five code-touching commits. The follow-up commit (this
 one) only fills this very field; the diff is otherwise identical.
 
-Pull request: https://github.com/decknamec/relationflow-ai-coding-challenge/pull/new/ai-coding-challenge
+Pull request: https://github.com/decknamec/relationflow-ai-coding-challenge/pull/1
