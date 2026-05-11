@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+
+import type {
+  Answer,
+  EvidenceChunk,
+  Source,
+  ViewerContext
+} from "@/data/types";
+import { resolveCitations } from "@/lib/citations";
+
+const baseViewer: ViewerContext = {
+  userId: "u_test",
+  displayName: "Test Viewer",
+  workspaceId: "acme",
+  role: "member",
+  isInternalEmployee: false,
+  region: "us",
+  groups: ["hr"]
+};
+
+const baseSource: Source = {
+  id: "src_test",
+  title: "Test Source",
+  workspaceId: "acme",
+  visibility: "workspace",
+  status: "active",
+  region: "global",
+  classification: "standard",
+  requiredGroups: ["hr"],
+  ownerTeam: "Test Team",
+  updatedAt: "2026-04-01"
+};
+
+const baseEvidence: EvidenceChunk = {
+  id: "ev_test",
+  sourceId: "src_test",
+  excerpt: "Visible excerpt.",
+  status: "verified",
+  updatedAt: "2026-04-01",
+  validFrom: "2026-01-01"
+};
+
+const asOf = "2026-05-01";
+
+describe("resolveCitations unavailable accounting", () => {
+  const visible: EvidenceChunk = { ...baseEvidence, id: "ev_visible" };
+  const stale: EvidenceChunk = { ...baseEvidence, id: "ev_stale", status: "stale" };
+
+  const answer: Answer = {
+    id: "ans_mixed",
+    asOf,
+    body: "{{ev_visible}} {{ev_stale}} {{ev_missing}}",
+    evidence: [
+      { evidenceId: "ev_visible", confidence: "high" },
+      { evidenceId: "ev_stale", confidence: "low" },
+      { evidenceId: "ev_missing", confidence: "low" }
+    ]
+  };
+
+  it("counts missing and stale references without surfacing them", () => {
+    const resolution = resolveCitations(answer, [visible, stale], [baseSource], baseViewer);
+
+    expect(resolution.citations).toHaveLength(1);
+    expect(resolution.citations[0].evidence.map((e) => e.id)).toEqual(["ev_visible"]);
+    expect(resolution.unavailableCount).toBe(2);
+    expect(resolution.evidenceToCitationNumber).toEqual({ ev_visible: 1 });
+  });
+});
