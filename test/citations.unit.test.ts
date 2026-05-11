@@ -6,7 +6,7 @@ import type {
   Source,
   ViewerContext
 } from "@/data/types";
-import { canViewSource, resolveCitations } from "@/lib/citations";
+import { canUseEvidence, canViewSource, resolveCitations } from "@/lib/citations";
 
 const baseViewer: ViewerContext = {
   userId: "u_test",
@@ -67,6 +67,32 @@ describe("canViewSource required-groups rules", () => {
         { ...baseSource, requiredGroups: ["hr", "finance"] },
         { ...baseViewer, groups: ["hr", "finance"] }
       )
+    ).toBe(true);
+  });
+});
+
+describe("canUseEvidence time-window rules", () => {
+  it("rejects evidence whose validFrom is after asOf", () => {
+    expect(
+      canUseEvidence({ ...baseEvidence, validFrom: "2026-05-15" }, baseSource, baseViewer, asOf)
+    ).toBe(false);
+  });
+
+  it("rejects evidence whose validUntil is before asOf", () => {
+    expect(
+      canUseEvidence({ ...baseEvidence, validUntil: "2025-12-31" }, baseSource, baseViewer, asOf)
+    ).toBe(false);
+  });
+
+  it("treats validFrom equal to asOf as valid (inclusive)", () => {
+    expect(
+      canUseEvidence({ ...baseEvidence, validFrom: asOf }, baseSource, baseViewer, asOf)
+    ).toBe(true);
+  });
+
+  it("treats validUntil equal to asOf as valid (inclusive)", () => {
+    expect(
+      canUseEvidence({ ...baseEvidence, validUntil: asOf }, baseSource, baseViewer, asOf)
     ).toBe(true);
   });
 });
