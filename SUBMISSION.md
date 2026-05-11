@@ -50,4 +50,8 @@ Commits on `ai-coding-challenge`:
 
 ## Final commit SHA
 
-`<fill in after the final commit>`
+`8322480` — the commit that completes `SUBMISSION.md` and `SESSION.md` and
+sits on top of the five code-touching commits. The follow-up commit (this
+one) only fills this very field; the diff is otherwise identical.
+
+Pull request: https://github.com/decknamec/relationflow-ai-coding-challenge/pull/new/ai-coding-challenge
